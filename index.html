@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>广合党支部优秀党员评选</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;background:linear-gradient(180deg,#fdf2f2 0%,#fff 30%);min-height:100vh;color:#333}
+/* 头部 */
+.header{background:linear-gradient(135deg,#C41E3A,#a0182d);padding:32px 20px 24px;text-align:center;color:#fff}
+.header-icon{font-size:40px;margin-bottom:4px}
+.header-title{font-size:22px;font-weight:bold;letter-spacing:3px}
+.header-subtitle{font-size:13px;margin-top:6px;opacity:.9}
+
+/* Tab切换 */
+.tabs{display:flex;margin:16px 16px 0;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.tab{flex:1;text-align:center;padding:14px 0;font-size:15px;color:#999;cursor:pointer;transition:all .2s;position:relative}
+.tab.active{color:#C41E3A;font-weight:bold}
+.tab.active::after{content:'';position:absolute;bottom:0;left:20%;width:60%;height:3px;background:#C41E3A;border-radius:2px}
+
+/* 通用卡片 */
+.card{margin:16px;padding:20px;background:#fff;border-radius:12px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+
+/* 投票人选择 */
+.picker-wrap{position:relative}
+.picker-btn{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#f8f8f8;border-radius:10px;font-size:15px;color:#999;cursor:pointer;border:2px solid transparent;transition:all .2s}
+.picker-btn.selected{color:#333;background:#fff5f5;border-color:#C41E3A}
+.picker-btn .arrow{font-size:12px}
+.picker-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:100;max-height:260px;overflow-y:auto;display:none;margin-top:4px}
+.picker-dropdown.show{display:block}
+.picker-option{padding:12px 16px;font-size:15px;cursor:pointer;border-bottom:1px solid #f5f5f5}
+.picker-option:last-child{border-bottom:none}
+.picker-option:hover,.picker-option:active{background:#fff5f5}
+
+/* 已投票 */
+.voted-tip{text-align:center;padding:30px 20px}
+.voted-tip .icon{font-size:60px;margin-bottom:10px}
+.voted-tip .text{font-size:18px;font-weight:bold;margin-bottom:6px}
+.voted-tip .time{font-size:13px;color:#999}
+.btn-reset{display:inline-block;margin-top:20px;padding:10px 36px;font-size:14px;color:#C41E3A;background:#fff;border:1.5px solid #C41E3A;border-radius:24px;cursor:pointer}
+
+/* 投票块 */
+.vote-block{margin-bottom:16px}
+.vote-title{font-size:16px;font-weight:bold;margin-bottom:16px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.vote-title .selected-count{font-size:12px;font-weight:normal;color:#C41E3A}
+.member-grid{display:flex;flex-wrap:wrap;gap:10px}
+.member-item{display:flex;align-items:center;gap:8px;padding:10px 18px;background:#f8f8f8;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all .2s;font-size:15px;user-select:none}
+.member-item.selected{background:#fff5f5;border-color:#C41E3A;color:#C41E3A;font-weight:500}
+.member-item .check{font-size:18px}
+.btn-submit{width:100%;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#C41E3A,#a0182d);border:none;border-radius:28px;cursor:pointer;margin-top:16px;transition:opacity .2s}
+.btn-submit:disabled{background:#ccc;cursor:not-allowed}
+.submit-hint{text-align:center;font-size:12px;color:#999;margin-top:8px}
+
+/* 结果页 */
+.summary-row{display:flex;gap:10px;margin-bottom:16px}
+.summary-item{flex:1;text-align:center;padding:16px 8px;background:#fff;border-radius:10px;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.summary-item .num{font-size:28px;font-weight:bold;color:#C41E3A}
+.summary-item .label{font-size:11px;color:#999;margin-top:4px}
+.rank-item{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid #f5f5f5}
+.rank-item:last-child{border-bottom:none}
+.rank-badge{width:40px;font-size:22px;text-align:center}
+.rank-name{width:90px;font-size:14px}
+.rank-bar-wrap{flex:1;height:20px;background:#f0f0f0;border-radius:10px;margin:0 12px;overflow:hidden}
+.rank-bar{height:100%;border-radius:10px;transition:width .5s ease}
+.rank-bar.member-bar{background:linear-gradient(90deg,#C41E3A,#e8556d)}
+.rank-bar.worker-bar{background:linear-gradient(90deg,#d48806,#f0b42a)}
+.rank-count{width:48px;font-size:14px;font-weight:bold;color:#C41E3A;text-align:right}
+.rank-1 .rank-name{font-weight:bold;color:#C41E3A}
+.rank-2 .rank-name{font-weight:bold;color:#d48806}
+.voter-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.voter-tag{padding:4px 14px;font-size:12px;border-radius:14px}
+.voter-tag.done{color:#C41E3A;background:#fff5f5;border:1px solid #fdd}
+.voter-tag.pending{color:#fa8c16;background:#fff7e6;border:1px solid #ffe7ba}
+.empty-tip{text-align:center;padding:30px 0;color:#ccc;font-size:14px}
+
+/* 管理后台 */
+.admin-section{margin-bottom:16px}
+.log-item{padding:14px 0;border-bottom:1px solid #f0f0f0}
+.log-item:last-child{border-bottom:none}
+.log-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.log-voter{font-size:14px;font-weight:500}
+.log-time{font-size:11px;color:#ccc}
+.log-detail{font-size:12px;color:#666;line-height:1.6}
+.log-names{color:#C41E3A}
+.btn-danger{width:100%;padding:14px;font-size:14px;color:#fff;background:#ff4d4f;border:none;border-radius:10px;cursor:pointer;margin-top:12px}
+.btn-export{width:100%;padding:14px;font-size:14px;color:#fff;background:#52c41a;border:none;border-radius:10px;cursor:pointer;margin-top:12px}
+.danger-hint{font-size:11px;color:#ff4d4f;text-align:center;margin-top:6px}
+
+/* 遮罩层 */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:99;display:none}
+.overlay.show{display:block}
+
+/* 确认弹窗 */
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:24px 20px;width:85%;max-width:340px;z-index:200;display:none;text-align:center}
+.modal.show{display:block}
+.modal h3{font-size:17px;margin-bottom:12px}
+.modal p{font-size:14px;color:#666;margin-bottom:20px;line-height:1.6}
+.modal .btn-row{display:flex;gap:12px}
+.modal .btn{flex:1;padding:12px;font-size:15px;border-radius:8px;border:none;cursor:pointer}
+.modal .btn-cancel{background:#f5f5f5;color:#666}
+.modal .btn-confirm{background:#C41E3A;color:#fff}
+
+/* 响应式 */
+@media(min-width:500px){
+  .container{max-width:480px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <!-- 头部 -->
+  <div class="header">
+    <div class="header-icon">🏛️</div>
+    <div class="header-title">广合党支部</div>
+    <div class="header-subtitle">优秀共产党员 · 优秀党务工作者评选</div>
+  </div>
+
+  <!-- Tab切换 -->
+  <div class="tabs">
+    <div class="tab active" data-tab="vote" onclick="switchTab('vote')">🗳️ 投票</div>
+    <div class="tab" data-tab="result" onclick="switchTab('result')">📊 结果</div>
+    <div class="tab" data-tab="admin" onclick="switchTab('admin')">⚙️ 管理</div>
+  </div>
+
+  <!-- ====== 投票页 ====== -->
+  <div id="tab-vote">
+    <!-- 选择投票人 -->
+    <div class="card" id="voter-card">
+      <div style="font-size:15px;font-weight:bold;margin-bottom:12px">👤 请选择您的姓名</div>
+      <div class="picker-wrap">
+        <div class="picker-btn" id="picker-btn" onclick="togglePicker()">
+          <span id="picker-text">点击选择您的姓名</span>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="picker-dropdown" id="picker-dropdown"></div>
+      </div>
+    </div>
+
+    <!-- 已投票提示 -->
+    <div class="card voted-tip" id="voted-card" style="display:none"></div>
+
+    <!-- 投票区域 -->
+    <div id="vote-area" style="display:none">
+      <div class="card vote-block">
+        <div class="vote-title">
+          🔴 优秀共产党员（选<span id="max-member">2</span>人）
+          <span class="selected-count">已选 <b id="member-count">0</b>/2 人</span>
+        </div>
+        <div class="member-grid" id="member-grid"></div>
+      </div>
+      <div class="card vote-block">
+        <div class="vote-title">
+          ⭐ 优秀党务工作者（选<span id="max-worker">2</span>人）
+          <span class="selected-count">已选 <b id="worker-count">0</b>/2 人</span>
+        </div>
+        <div class="member-grid" id="worker-grid"></div>
+      </div>
+      <div style="margin:0 16px">
+        <button class="btn-submit" id="btn-submit" disabled onclick="submitVote()">确认投票</button>
+        <div class="submit-hint" id="submit-hint">请分别为两个奖项各选择 2 人</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 结果页 ====== -->
+  <div id="tab-result" style="display:none">
+    <div class="card">
+      <div class="summary-row">
+        <div class="summary-item"><div class="num" id="voted-count">0</div><div class="label">已投票</div></div>
+        <div class="summary-item"><div class="num" id="unvoted-count">12</div><div class="label">未投票</div></div>
+        <div class="summary-item"><div class="num" id="vote-rate">0%</div><div class="label">投票率</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:14px">🔴 优秀共产党员</div>
+      <div id="member-rank"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:16px;font-weight:bold;margin-bottom:14px">⭐ 优秀党务工作者</div>
+      <div id="worker-rank"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:bold;margin-bottom:10px">✅ 已投票（<span id="voter-done-count">0</span>人）</div>
+      <div class="voter-tags" id="voter-done-tags"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:bold;color:#fa8c16;margin-bottom:10px">⏳ 未投票（<span id="voter-pending-count">12</span>人）</div>
+      <div class="voter-tags" id="voter-pending-tags"></div>
+    </div>
+  </div>
+
+  <!-- ====== 管理后台 ====== -->
+  <div id="tab-admin" style="display:none">
+    <div class="card admin-section">
+      <div style="font-size:15px;font-weight:bold;margin-bottom:14px">📋 投票详细记录（<span id="log-count">0</span>条）</div>
+      <div id="vote-log"></div>
+      <div class="empty-tip" id="log-empty">暂无投票记录</div>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:bold;color:#ff4d4f;margin-bottom:8px">⚠️ 危险操作</div>
+      <button class="btn-danger" onclick="resetAll()">清除所有投票数据</button>
+      <div class="danger-hint">此操作不可恢复！</div>
+    </div>
+    <div class="card">
+      <button class="btn-export" onclick="exportData()">📤 导出投票数据（复制到剪贴板）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 遮罩 -->
+<div class="overlay" id="overlay" onclick="closePicker()"></div>
+
+<!-- 确认弹窗 -->
+<div class="modal" id="confirm-modal">
+  <h3>确认投票</h3>
+  <p id="confirm-text"></p>
+  <div class="btn-row">
+    <button class="btn btn-cancel" onclick="closeModal()">再看看</button>
+    <button class="btn btn-confirm" onclick="confirmVote()">确认提交</button>
+  </div>
+</div>
+
+<script>
+// ===== 数据定义 =====
+const MEMBERS = [
+  '张鑫','季泽义','刘树东','刘传军','苗思凡','刘有俊',
+  '张晓琴','赵宏磊','尚德霞','孟梓泉','高红喜','柳智'
+];
+const MAX_MEMBER = 2;
+const MAX_WORKER = 2;
+const STORAGE_KEY = 'gh_vote_data';
+
+// ===== 状态 =====
+let state = {
+  voterName: '',
+  selectedMember: [],
+  selectedWorker: [],
+  currentTab: 'vote'
+};
+
+// ===== 初始化 =====
+function init() {
+  document.getElementById('max-member').textContent = MAX_MEMBER;
+  document.getElementById('max-worker').textContent = MAX_WORKER;
+  renderPicker();
+  renderMemberGrids();
+  checkVoted();
+  switchTab('vote');
+}
+
+// ===== 读取存储数据 =====
+function getStore() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultStore();
+  } catch(e) {
+    return getDefaultStore();
+  }
+}
+function getDefaultStore() {
+  return {
+    memberStats: {},    // {name: count}
+    workerStats: {},
+    voterList: [],      // [name]
+    voteLog: []         // [{voter, member:[], worker:[], time}]
+  };
+}
+function saveStore(store) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+}
+
+// ===== 渲染投票人选择器 =====
+function renderPicker() {
+  const dd = document.getElementById('picker-dropdown');
+  dd.innerHTML = MEMBERS.map(name =>
+    `<div class="picker-option" onclick="selectVoter('${name}')">${name}</div>`
+  ).join('');
+}
+function togglePicker() {
+  const dd = document.getElementById('picker-dropdown');
+  const ov = document.getElementById('overlay');
+  const show = !dd.classList.contains('show');
+  dd.classList.toggle('show', show);
+  ov.classList.toggle('show', show);
+}
+function closePicker() {
+  document.getElementById('picker-dropdown').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+function selectVoter(name) {
+  state.voterName = name;
+  state.selectedMember = [];
+  state.selectedWorker = [];
+  const btn = document.getElementById('picker-btn');
+  btn.classList.add('selected');
+  document.getElementById('picker-text').textContent = name;
+  closePicker();
+  document.getElementById('vote-area').style.display = 'block';
+  renderMemberGrids();
+  updateSubmitBtn();
+}
+
+// ===== 渲染候选人网格 =====
+function renderMemberGrids() {
+  const memberGrid = document.getElementById('member-grid');
+  const workerGrid = document.getElementById('worker-grid');
+  const memberHtml = MEMBERS.map(name => {
+    const sel = state.selectedMember.includes(name);
+    return `<div class="member-item${sel?' selected':''}" onclick="toggleSelect('member','${name}')">
+      <span class="check">${sel?'☑️':'⬜'}</span>${name}
+    </div>`;
+  }).join('');
+  const workerHtml = MEMBERS.map(name => {
+    const sel = state.selectedWorker.includes(name);
+    return `<div class="member-item${sel?' selected':''}" onclick="toggleSelect('worker','${name}')">
+      <span class="check">${sel?'☑️':'⬜'}</span>${name}
+    </div>`;
+  }).join('');
+  memberGrid.innerHTML = memberHtml;
+  workerGrid.innerHTML = workerHtml;
+  document.getElementById('member-count').textContent = state.selectedMember.length;
+  document.getElementById('worker-count').textContent = state.selectedWorker.length;
+}
+
+// ===== 切换选择 =====
+function toggleSelect(type, name) {
+  const key = type === 'member' ? 'selectedMember' : 'selectedWorker';
+  const max = type === 'member' ? MAX_MEMBER : MAX_WORKER;
+  let arr = [...state[key]];
+  const idx = arr.indexOf(name);
+  if (idx > -1) {
+    arr.splice(idx, 1);
+  } else {
+    if (arr.length >= max) {
+      alert(`最多选${max}人`);
+      return;
+    }
+    arr.push(name);
+  }
+  state[key] = arr;
+  renderMemberGrids();
+  updateSubmitBtn();
+}
+
+// ===== 更新提交按钮 =====
+function updateSubmitBtn() {
+  const ok = state.selectedMember.length === MAX_MEMBER && state.selectedWorker.length === MAX_WORKER;
+  document.getElementById('btn-submit').disabled = !ok;
+  document.getElementById('submit-hint').style.display = ok ? 'none' : 'block';
+}
+
+// ===== 提交投票 =====
+function submitVote() {
+  if (state.selectedMember.length !== MAX_MEMBER || state.selectedWorker.length !== MAX_WORKER) return;
+  const text = `优秀共产党员：${state.selectedMember.join('、')}<br>优秀党务工作者：${state.selectedWorker.join('、')}`;
+  document.getElementById('confirm-text').innerHTML = text;
+  document.getElementById('confirm-modal').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('confirm-modal').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+function confirmVote() {
+  closeModal();
+  const store = getStore();
+  // 如果之前投过，先扣除
+  const prevLog = store.voteLog.find(l => l.voter === state.voterName);
+  if (prevLog) {
+    prevLog.member.forEach(n => { store.memberStats[n]--; if(store.memberStats[n]<=0) delete store.memberStats[n]; });
+    prevLog.worker.forEach(n => { store.workerStats[n]--; if(store.workerStats[n]<=0) delete store.workerStats[n]; });
+    store.voteLog = store.voteLog.filter(l => l.voter !== state.voterName);
+    store.voterList = store.voterList.filter(v => v !== state.voterName);
+  }
+  // 添加新投票
+  state.selectedMember.forEach(n => { store.memberStats[n] = (store.memberStats[n]||0)+1; });
+  state.selectedWorker.forEach(n => { store.workerStats[n] = (store.workerStats[n]||0)+1; });
+  store.voterList.push(state.voterName);
+  store.voteLog.push({
+    voter: state.voterName,
+    member: [...state.selectedMember],
+    worker: [...state.selectedWorker],
+    time: new Date().toISOString()
+  });
+  saveStore(store);
+  checkVoted();
+  alert('✅ 投票成功！');
+}
+
+// ===== 检查已投票 =====
+function checkVoted() {
+  const store = getStore();
+  if (state.voterName && store.voterList.includes(state.voterName)) {
+    document.getElementById('voter-card').style.display = 'none';
+    document.getElementById('vote-area').style.display = 'none';
+    const log = store.voteLog.find(l => l.voter === state.voterName);
+    const card = document.getElementById('voted-card');
+    card.style.display = 'block';
+    card.innerHTML = `
+      <div class="icon">✅</div>
+      <div class="text">${state.voterName}，您已成功投票！</div>
+      <div class="time">投票时间：${log ? formatTime(log.time) : ''}</div>
+      <button class="btn-reset" onclick="resetVote()">重新投票</button>
+    `;
+  }
+}
+function resetVote() {
+  if (!confirm('确定要重新投票吗？')) return;
+  const store = getStore();
+  const log = store.voteLog.find(l => l.voter === state.voterName);
+  if (log) {
+    log.member.forEach(n => { store.memberStats[n]--; if(store.memberStats[n]<=0) delete store.memberStats[n]; });
+    log.worker.forEach(n => { store.workerStats[n]--; if(store.workerStats[n]<=0) delete store.workerStats[n]; });
+    store.voteLog = store.voteLog.filter(l => l.voter !== state.voterName);
+    store.voterList = store.voterList.filter(v => v !== state.voterName);
+    saveStore(store);
+  }
+  state.selectedMember = [];
+  state.selectedWorker = [];
+  document.getElementById('voted-card').style.display = 'none';
+  document.getElementById('voter-card').style.display = 'block';
+  document.getElementById('vote-area').style.display = 'block';
+  document.getElementById('picker-btn').classList.remove('selected');
+  document.getElementById('picker-text').textContent = '点击选择您的姓名';
+  renderMemberGrids();
+  updateSubmitBtn();
+}
+
+// ===== 渲染结果页 =====
+function renderResult() {
+  const store = getStore();
+  const voterCount = store.voterList.length;
+  document.getElementById('voted-count').textContent = voterCount;
+  document.getElementById('unvoted-count').textContent = 12 - voterCount;
+  document.getElementById('vote-rate').textContent = voterCount > 0 ? Math.round(voterCount/12*100)+'%' : '0%';
+
+  // 排名
+  const renderRank = (stats, containerId, barClass) => {
+    const list = Object.entries(stats).sort((a,b) => b[1]-a[1]);
+    const maxVotes = list.length > 0 ? list[0][1] : 0;
+    document.getElementById(containerId).innerHTML = list.length > 0
+      ? list.map(([name, count], idx) => `
+        <div class="rank-item ${idx<2?'rank-'+(idx+1):''}">
+          <div class="rank-badge">${['🥇','🥈','🥉'][idx] || idx+1}</div>
+          <div class="rank-name">${name}</div>
+          <div class="rank-bar-wrap">
+            <div class="rank-bar ${barClass}" style="width:${maxVotes>0?count/maxVotes*100:0}%"></div>
+          </div>
+          <div class="rank-count">${count}票</div>
+        </div>`).join('')
+      : '<div class="empty-tip">暂无投票数据</div>';
+  };
+  renderRank(store.memberStats, 'member-rank', 'member-bar');
+  renderRank(store.workerStats, 'worker-rank', 'worker-bar');
+
+  // 已投/未投
+  document.getElementById('voter-done-count').textContent = voterCount;
+  document.getElementById('voter-pending-count').textContent = 12 - voterCount;
+  document.getElementById('voter-done-tags').innerHTML = store.voterList.map(n =>
+    `<span class="voter-tag done">${n}</span>`).join('');
+  document.getElementById('voter-pending-tags').innerHTML = MEMBERS.filter(n =>
+    !store.voterList.includes(n)).map(n =>
+    `<span class="voter-tag pending">${n}</span>`).join('');
+}
+
+// ===== 渲染管理后台 =====
+function renderAdmin() {
+  const store = getStore();
+  const logContainer = document.getElementById('vote-log');
+  const reversed = [...store.voteLog].reverse();
+  document.getElementById('log-count').textContent = reversed.length;
+  document.getElementById('log-empty').style.display = reversed.length ? 'none' : 'block';
+  logContainer.innerHTML = reversed.map(item => `
+    <div class="log-item">
+      <div class="log-header">
+        <span class="log-voter">${item.voter}</span>
+        <span class="log-time">${formatTime(item.time)}</span>
+      </div>
+      <div class="log-detail">优秀共产党员：<span class="log-names">${item.member.join('、')}</span></div>
+      <div class="log-detail">优秀党务工作者：<span class="log-names">${item.worker.join('、')}</span></div>
+    </div>`).join('');
+}
+
+// ===== 清除数据 =====
+function resetAll() {
+  if (!confirm('⚠️ 确定要清除所有投票数据吗？此操作不可恢复！')) return;
+  if (!confirm('⚠️ 请再次确认：清除所有投票记录和统计数据？')) return;
+  saveStore(getDefaultStore());
+  state.selectedMember = [];
+  state.selectedWorker = [];
+  renderResult();
+  renderAdmin();
+  document.getElementById('voted-card').style.display = 'none';
+  document.getElementById('voter-card').style.display = 'block';
+  document.getElementById('vote-area').style.display = 'none';
+  document.getElementById('picker-btn').classList.remove('selected');
+  document.getElementById('picker-text').textContent = '点击选择您的姓名';
+  renderMemberGrids();
+  updateSubmitBtn();
+  alert('数据已清除');
+}
+
+// ===== 导出数据 =====
+function exportData() {
+  const store = getStore();
+  if (store.voteLog.length === 0) { alert('暂无数据可导出'); return; }
+  let text = '===== 广合党支部优秀党员评选 - 投票数据 =====\n\n';
+  text += '【优秀共产党员统计】\n';
+  Object.entries(store.memberStats).sort((a,b)=>b[1]-a[1]).forEach(([n,c],i) => text += `  ${i+1}. ${n}：${c}票\n`);
+  text += '\n【优秀党务工作者统计】\n';
+  Object.entries(store.workerStats).sort((a,b)=>b[1]-a[1]).forEach(([n,c],i) => text += `  ${i+1}. ${n}：${c}票\n`);
+  text += '\n【详细投票记录】\n';
+  store.voteLog.forEach((item, i) => {
+    text += `${i+1}. ${item.voter} (${formatTime(item.time)})\n`;
+    text += `   优秀共产党员：${item.member.join('、')}\n`;
+    text += `   优秀党务工作者：${item.worker.join('、')}\n`;
+  });
+  text += `\n\n导出时间：${new Date().toLocaleString()}`;
+  navigator.clipboard.writeText(text).then(() => alert('✅ 已复制到剪贴板！')).catch(() => alert(text));
+}
+
+// ===== 工具函数 =====
+function formatTime(isoStr) {
+  const d = new Date(isoStr);
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+// ===== Tab切换 =====
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById('tab-vote').style.display = tab==='vote'?'block':'none';
+  document.getElementById('tab-result').style.display = tab==='result'?'block':'none';
+  document.getElementById('tab-admin').style.display = tab==='admin'?'block':'none';
+  if (tab === 'result') renderResult();
+  if (tab === 'admin') renderAdmin();
+}
+
+// ===== 启动 =====
+init();
+</script>
+</body>
+</html>
